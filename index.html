@@ -173,6 +173,7 @@
         </div>
 
         <!-- Right: Lead Form -->
+        <!-- Right: Lead Form -->
         <div id="contact">
             <div class="hero-form-card">
                 <div class="form-title">Get Your Free Quote</div>
@@ -182,20 +183,20 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label>Your Name</label>
-                            <input type="text" id="fname" placeholder="Ramesh Kumar" />
+                            <input type="text" id="fname" placeholder="Ramesh Kumar" required />
                         </div>
                         <div class="form-group">
                             <label>Mobile Number</label>
-                            <input type="tel" id="fphone" placeholder="+91 98765 43210" />
+                            <input type="tel" id="fphone" placeholder="+91 98765 43210" required />
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
                             <label>Your City</label>
-                            <input type="text" id="fcity" placeholder="Hyderabad" />
+                            <input type="text" id="fcity" placeholder="Visakhapatnam" />
                         </div>
                         <div class="form-group">
-                            <label>Monthly Bill (&#8377;)</label>
+                            <label>Monthly Bill (₹)</label>
                             <input type="number" id="fbill" placeholder="5000" />
                         </div>
                     </div>
@@ -209,8 +210,8 @@
                             <option>Solar Farm / Utility Scale</option>
                         </select>
                     </div>
-                    <button class="btn-submit" onclick="submitLead()">
-                        &#9728; Get My FREE Quote Now &rarr;
+                    <button type="button" class="btn-submit" id="submit-btn" onclick="sendWeb3Lead()">
+                        ☀ Get My FREE Quote Now &rarr;
                     </button>
                     <div class="form-trust">
                         <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
@@ -219,16 +220,69 @@
                 </div>
 
                 <div class="success-msg" id="success-msg">
-                    <div class="tick">&#127881;</div>
+                    <div class="tick">🎉</div>
                     <h3>Thank You! We'll Call You Shortly.</h3>
                     <p>Our solar expert will contact you within 30 minutes.<br>Meanwhile, you can WhatsApp us at <strong>+91 85002 91502</strong></p>
                     <br>
                     <a href="https://wa.me/918500291502?text=Hi%20I%20just%20submitted%20a%20quote%20request%20on%20sunnysolar.in" target="_blank" class="btn-sun" style="margin:0 auto; display:inline-flex;">
-                        &#128172; Chat on WhatsApp
+                        💬 Chat on WhatsApp
                     </a>
                 </div>
             </div>
         </div>
+
+        <script>
+        async function sendWeb3Lead() {
+            const name = document.getElementById('fname').value.trim();
+            const phone = document.getElementById('fphone').value.trim();
+            const city = document.getElementById('fcity').value.trim();
+            const bill = document.getElementById('fbill').value.trim();
+            const type = document.getElementById('ftype').value;
+
+            if (!name || !phone) {
+                alert('Please enter your Name and Mobile Number.');
+                return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+
+            const params = new URLSearchParams(window.location.search);
+            const leadSource = params.get('utm_campaign') || 'Direct Website';
+
+            try {
+                const res = await fetch('https://web3forms.com', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        access_key: '76a7eec8-70b6-423f-be37-cf0bf4f8e7a8',
+                        subject: 'New Solar Quote Lead (' + leadSource + ') - ' + name,
+                        Name: name,
+                        Mobile: phone,
+                        City: city,
+                        Monthly_Bill: bill,
+                        Installation_Type: type,
+                        Traffic_Source: leadSource,
+                        Page_URL: window.location.href
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('lead-form').style.display = 'none';
+                    document.getElementById('success-msg').style.display = 'block';
+                } else {
+                    alert('Something went wrong. Please try again or WhatsApp us.');
+                    btn.disabled = false;
+                    btn.innerHTML = '☀ Get My FREE Quote Now &rarr;';
+                }
+            } catch (e) {
+                alert('Network error. Please try again or WhatsApp us.');
+                btn.disabled = false;
+                btn.innerHTML = '☀ Get My FREE Quote Now &rarr;';
+            }
+        }
+        </script>
 
         <div class="scroll-indicator">
             <div class="mouse"></div>
