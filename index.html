@@ -231,7 +231,7 @@
             </div>
         </div>
 
-        <script>
+               <script>
         async function sendWeb3Lead() {
             const name = document.getElementById('fname').value.trim();
             const phone = document.getElementById('fphone').value.trim();
@@ -251,22 +251,30 @@
             const params = new URLSearchParams(window.location.search);
             const leadSource = params.get('utm_campaign') || 'Direct Website';
 
-            try {
-               const res = await fetch('https://api.web3forms.com/submit', {
+            const leadPayload = {
+                access_key: '76a7eec8-70b6-423f-be37-cf0bf4f8e7a8',
+                subject: 'New Solar Quote Lead (' + leadSource + ') - ' + name,
+                Name: name,
+                Mobile: phone,
+                City: city,
+                Monthly_Bill: bill,
+                Installation_Type: type,
+                Traffic_Source: leadSource,
+                Page_URL: window.location.href
+            };
 
+            const SHEET_URL = 'https://script.google.com/macros/s/AKfycbygKTlXno2G3cpJi1oPRlaE-7ns0nUjsY9w8YQhxSW5n22ssAU0_g5ZbIvwMSfNbWBQHw/exec';
+            fetch(SHEET_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(leadPayload)
+            });
+
+            try {
+                const res = await fetch('https://web3forms.com', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({
-                        access_key: '76a7eec8-70b6-423f-be37-cf0bf4f8e7a8',
-                        subject: 'New Solar Quote Lead (' + leadSource + ') - ' + name,
-                        Name: name,
-                        Mobile: phone,
-                        City: city,
-                        Monthly_Bill: bill,
-                        Installation_Type: type,
-                        Traffic_Source: leadSource,
-                        Page_URL: window.location.href
-                    })
+                    body: JSON.stringify(leadPayload)
                 });
                 const data = await res.json();
                 if (data.success) {
@@ -284,6 +292,7 @@
             }
         }
         </script>
+
 
         <div class="scroll-indicator">
             <div class="mouse"></div>
